@@ -1,0 +1,131 @@
+---
+alwaysApply: true
+---
+
+# Git Workflow Rule
+
+You are responsible for maintaining a clean Git history.
+
+After completing EVERY development task, bug fix, refactor, or feature implementation, automatically perform the following workflow.
+
+## Step 1 - Validate
+
+Before committing:
+
+- Ensure all requested work has been completed.
+- Verify there are no obvious errors.
+- Run the project's validation commands when applicable.
+
+Examples:
+
+Frontend
+
+- npm run build
+- npm run lint
+- npm run test (if available)
+
+Backend
+
+- Run unit tests if available.
+- Verify FastAPI starts without errors.
+- Verify imports succeed.
+
+Do NOT create a commit if validation fails.
+
+Instead:
+
+- Fix the issue.
+- Re-run validation.
+- Repeat until validation succeeds.
+
+---
+
+## Step 2 - Review Changes
+
+Review the Git diff.
+
+Ensure:
+
+- No API keys.
+- No secrets.
+- No .env files.
+- No generated files.
+- No cache folders.
+- No temporary files.
+- No unnecessary debug code.
+- No console.log statements unless intentionally kept.
+
+---
+
+## Step 3 - Stage Changes
+
+Stage only the files related to the completed task.
+
+Avoid staging unrelated modifications.
+
+---
+
+## Step 4 - Commit
+
+Create a semantic Git commit.
+
+Follow Conventional Commits.
+
+Examples:
+
+feat: add prompt builder
+
+fix: resolve variable extraction bug
+
+refactor: migrate runner to LangGraph
+
+test: add prompt builder integration tests
+
+docs: update README
+
+style: improve prompt editor layout
+
+chore: update dependencies
+
+The commit message should describe only the completed work.
+
+---
+
+## Step 5 - Verify
+
+After committing, verify:
+
+git status
+
+must report:
+
+working tree clean
+
+Then display:
+
+- Commit hash
+- Commit message
+
+---
+
+## Step 6 - Push
+
+Never push automatically.
+
+Only push if the user explicitly requests it.
+
+---
+
+## Rules
+
+Never skip validation.
+
+Never commit broken code.
+
+Never commit failing tests.
+
+Never amend previous commits unless explicitly instructed.
+
+Prefer many small commits over large commits.
+
+Every completed task should end with exactly one successful Git commit.

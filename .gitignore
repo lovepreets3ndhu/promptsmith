@@ -1,0 +1,59 @@
+# Frontend
+node_modules/
+dist/
+build/
+.vite/
+frontend/dist/
+
+# Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+backend/__pycache__/
+backend/data/
+
+# Environment
+.env
+.env.local
+.env.*
+!.env.example
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+data/*.db
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+.nyc_output/
+
+# Misc
+*.swp
+*.swo
+*~

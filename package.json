@@ -1,0 +1,12 @@
+{
+  "name": "promptsmith",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run start\" \"npm run api\"",
+    "start": "cd frontend && npm run dev",
+    "api": "cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

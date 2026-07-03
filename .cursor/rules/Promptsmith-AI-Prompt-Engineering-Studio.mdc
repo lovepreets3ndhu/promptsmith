@@ -1,0 +1,50 @@
+---
+description: 
+alwaysApply: true
+---
+
+# CURSOR RULES — Promptsmith AI Prompt Engineering Studio
+
+## WORKFLOW: Agent Mode Guidelines
+- Agent must not install packages outside the approved dependency list
+- Agent must place files in the correct folder per structure below
+- After every Agent run: verify no TypeScript errors, no `any` types
+
+## TYPESCRIPT RULES
+- Strict mode enabled — zero `any` types permitted
+- Every API response must have a named interface in /frontend/src/types/index.ts
+- All component props must use a named interface, never inline object types
+- Use `unknown` then narrow — never cast with `as any`
+
+## ARCHITECTURE RULES (SACRED)
+- Frontend API calls: ONLY through /frontend/src/services/ — never call axios directly in a component
+- Backend business logic: ONLY in /backend/services/ — routers handle HTTP only
+- All model API calls: one file per model in /backend/services/
+- Zustand stores: one store per domain — promptStore, runStore, uiStore
+- No inline styles — Tailwind classes only, no style={{}}
+
+## APPROVED DEPENDENCIES
+Frontend:
+  react@18, react-dom@18, typescript, vite, @vitejs/plugin-react,
+  tailwindcss, postcss, autoprefixer, axios, zustand,
+  react-router-dom@6, recharts, lucide-react
+
+Backend:
+  fastapi, uvicorn[standard], sqlalchemy, aiosqlite,
+  groq, google-generativeai, cohere,
+  python-dotenv, pydantic, httpx, sse-starlette
+
+## PROJECT STRUCTURE (DO NOT DEVIATE)
+frontend/src/components/PromptBuilder/
+frontend/src/components/ModelRunner/
+frontend/src/components/Comparison/
+frontend/src/components/VersionHistory/
+frontend/src/components/ExportPanel/
+frontend/src/components/Library/
+frontend/src/services/         ← all API calls here
+frontend/src/stores/           ← Zustand stores only
+frontend/src/types/index.ts    ← all interfaces here
+frontend/src/pages/
+backend/routers/               ← FastAPI routes, HTTP layer only
+backend/services/              ← all model calls and business logic
+backend/models/database.py     ← SQLAlchemy + table definitions

@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+aiosqlite
+groq
+google-generativeai
+cohere
+python-dotenv
+pydantic
+httpx
+sse-starlette
+langchain-core
+langgraph
+langchain-groq
+langchain-google-genai
+langchain-cohere
