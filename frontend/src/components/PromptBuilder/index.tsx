@@ -60,7 +60,12 @@ function writeStoredVariableValues(
   }
 }
 
-function PromptBuilder({ promptId, onStateChange }: PromptBuilderProps) {
+function PromptBuilder({
+  promptId,
+  onStateChange,
+  restoreTarget,
+  onRestoreApplied,
+}: PromptBuilderProps) {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [systemPrompt, setSystemPrompt] = useState("");
@@ -134,6 +139,17 @@ function PromptBuilder({ promptId, onStateChange }: PromptBuilderProps) {
     variableValues,
     onStateChange,
   ]);
+
+  useEffect(() => {
+    if (!restoreTarget) {
+      return;
+    }
+    setSystemPrompt(restoreTarget.systemPrompt);
+    setHumanPrompt(restoreTarget.humanPrompt);
+    setVariables(restoreTarget.variables);
+    setVersionId(restoreTarget.id);
+    onRestoreApplied?.();
+  }, [restoreTarget, onRestoreApplied]);
 
   const handleVariableValueChange = (variable: string, value: string) => {
     setVariableValues((prev) => ({ ...prev, [variable]: value }));

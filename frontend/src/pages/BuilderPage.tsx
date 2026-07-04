@@ -1,12 +1,16 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import SideBySide from "@/components/Comparison/SideBySide";
+import CodeSnippet from "@/components/ExportPanel/CodeSnippet";
 import ModelSelector from "@/components/ModelRunner/ModelSelector";
 import RunButton from "@/components/ModelRunner/RunButton";
 import PromptBuilder from "@/components/PromptBuilder";
+import VersionDiff from "@/components/VersionHistory/VersionDiff";
+import VersionList from "@/components/VersionHistory/VersionList";
+import { getVersions } from "@/services/promptService";
 import { useRunStore } from "@/stores/runStore";
-import type { PromptBuilderState } from "@/types";
+import type { PromptBuilderState, PromptVersion } from "@/types";
 
 function BuilderPage() {
   const [searchParams] = useSearchParams();
@@ -20,6 +24,13 @@ function BuilderPage() {
   const [selectedModels, setSelectedModels] = useState<string[]>(["groq"]);
   const [temperature, setTemperature] = useState(0.7);
   const [maxTokens, setMaxTokens] = useState(1024);
+  const [versions, setVersions] = useState<PromptVersion[]>([]);
+  const [compareVersion, setCompareVersion] = useState<PromptVersion | null>(
+    null,
+  );
+  const [restoreTarget, setRestoreTarget] = useState<PromptVersion | null>(
+    null,
+  );
 
   const {
     currentRun,
@@ -37,6 +48,22 @@ function BuilderPage() {
     setPromptState(state);
   }, []);
 
+  const handleRestoreApplied = useCallback(() => {
+    setRestoreTarget(null);
+  }, []);
+
+  useEffect(() => {
+    if (!promptState.promptId) {
+      setVersions([]);
+      setCompareVersion(null);
+      return;
+    }
+
+    void getVersions(promptState.promptId)
+      .then(setVersions)
+      .catch(() => setVersions([]));
+  }, [promptState.promptId, promptState.versionId]);
+
   const handleToggleModel = (modelKey: string) => {
     setSelectedModels((prev) =>
       prev.includes(modelKey)
@@ -44,6 +71,8 @@ function BuilderPage() {
         : [...prev, modelKey],
     );
   };
+
+  const activeVersion = versions.find((v) => v.id === promptState.versionId);
 
   const canRun =
     selectedModels.length > 0 &&
@@ -90,8 +119,43 @@ function BuilderPage() {
         <PromptBuilder
           promptId={promptId}
           onStateChange={handlePromptStateChange}
+          restoreTarget={restoreTarget}
+          onRestoreApplied={handleRestoreApplied}
         />
       </section>
+
+      <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="rounded-lg border border-gray-200 bg-white p-6">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">
+            Version History
+          </h2>
+          <VersionList
+            versions={versions}
+            activeVersionId={promptState.versionId}
+            onSelect={setCompareVersion}
+            onRestore={setRestoreTarget}
+          />
+          {compareVersion && activeVersion && compareVersion.id !== activeVersion.id && (
+            <div className="mt-4">
+              <h3 className="mb-2 text-sm font-semibold text-gray-700">
+                Compare with active version
+              </h3>
+              <VersionDiff versionA={compareVersion} versionB={activeVersion} />
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-lg border border-gray-200 bg-white p-6">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">
+            Export Panel
+          </h2>
+          <CodeSnippet
+            systemPrompt={promptState.systemPrompt}
+            humanPrompt={promptState.humanPrompt}
+            variableValues={promptState.variableValues}
+          />
+        </section>
+      </div>
 
       <section className="mb-6 space-y-4 rounded-lg border border-gray-200 bg-white p-6">
         <h2 className="text-lg font-semibold text-gray-900">Model Runner</h2>

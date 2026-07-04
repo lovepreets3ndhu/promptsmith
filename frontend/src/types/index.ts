@@ -168,3 +168,22 @@ export interface PromptBuilderState {
   humanPrompt: string;
   variableValues: Record<string, string>;
 }
+
+export interface ExportSnippetPayload {
+  system_prompt: string;
+  human_prompt: string;
+  model: string;
+  variable_values: Record<string, string>;
+}
+
+export interface ExportSnippetResponse {
+  python: string;
+  typescript: string;
+  curl: string;
+}
+
+export interface ExportSnippets {
+  python: string;
+  typescript: string;
+  curl: string;
+}
