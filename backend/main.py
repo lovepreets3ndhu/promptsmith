@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from models.database import init_db
+from routers.outputs import router as outputs_router
 from routers.prompts import router as prompts_router
 from routers.runs import router as runs_router
 
@@ -33,6 +34,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(outputs_router, prefix="/api")
 app.include_router(prompts_router, prefix="/api")
 app.include_router(runs_router, prefix="/api")
 

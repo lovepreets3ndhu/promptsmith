@@ -42,6 +42,7 @@ export interface Output {
   manualScore: number | null;
   autoScore: number | null;
   scoreBreakdown: ScoreBreakdown | null;
+  error?: string | null;
 }
 
 export interface ModelConfig {
@@ -108,4 +109,62 @@ export interface SaveVersionPayload {
   system_prompt: string;
   human_prompt: string;
   tag?: string;
+}
+
+export interface ExecuteRunPayload {
+  prompt_id: string;
+  version_id: string;
+  system_prompt: string;
+  human_prompt: string;
+  variable_values: Record<string, string>;
+  models: string[];
+  temperature: number;
+  max_tokens: number;
+}
+
+export interface OutputApiResponse {
+  id: string;
+  run_id: string;
+  model_name: string;
+  output_text: string;
+  response_time_ms: number;
+  manual_score: number | null;
+  auto_score: number | null;
+  score_breakdown: ScoreBreakdown | null;
+  error?: string | null;
+}
+
+export interface CreateRunApiResponse {
+  run_id: string;
+  outputs: OutputApiResponse[];
+}
+
+export interface RunOutputApiResponse {
+  id: string;
+  run_id: string;
+  model_name: string;
+  output_text: string;
+  response_time_ms: number;
+  manual_score: number | null;
+  auto_score: number | null;
+  score_breakdown: ScoreBreakdown | null;
+  created_at: string;
+}
+
+export interface RunApiResponse {
+  id: string;
+  prompt_id: string;
+  version_id: string;
+  variable_values: Record<string, string>;
+  models_used: string[];
+  created_at: string;
+  outputs: RunOutputApiResponse[];
+}
+
+export interface PromptBuilderState {
+  promptId?: string;
+  versionId?: string;
+  systemPrompt: string;
+  humanPrompt: string;
+  variableValues: Record<string, string>;
 }

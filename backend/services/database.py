@@ -132,3 +132,25 @@ def new_run_id() -> str:
 
 def new_output_id() -> str:
     return str(uuid.uuid4())
+
+
+async def update_output_score(
+    session: AsyncSession,
+    output_id: str,
+    score: float,
+) -> dict[str, object]:
+    result = await session.execute(
+        select(Output).where(Output.id == output_id)
+    )
+    output = result.scalar_one_or_none()
+    if output is None:
+        raise ValueError("Output not found")
+
+    output.manual_score = score
+    await session.commit()
+    await session.refresh(output)
+
+    return {
+        "id": output.id,
+        "manual_score": output.manual_score,
+    }

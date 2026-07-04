@@ -60,7 +60,7 @@ function writeStoredVariableValues(
   }
 }
 
-function PromptBuilder({ promptId }: PromptBuilderProps) {
+function PromptBuilder({ promptId, onStateChange }: PromptBuilderProps) {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [systemPrompt, setSystemPrompt] = useState("");
@@ -72,6 +72,7 @@ function PromptBuilder({ promptId }: PromptBuilderProps) {
   const [currentPromptId, setCurrentPromptId] = useState<string | undefined>(
     promptId,
   );
+  const [versionId, setVersionId] = useState<string | undefined>(undefined);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -89,6 +90,7 @@ function PromptBuilder({ promptId }: PromptBuilderProps) {
       setHumanPrompt(latestVersion.humanPrompt);
       setVariables(latestVersion.variables);
       setCurrentPromptId(prompt.id);
+      setVersionId(latestVersion.id);
       const stored = readStoredVariableValues(prompt.id);
       const restored: Record<string, string> = {};
       for (const variable of latestVersion.variables) {
@@ -115,6 +117,23 @@ function PromptBuilder({ promptId }: PromptBuilderProps) {
   useEffect(() => {
     writeStoredVariableValues(currentPromptId, variableValues);
   }, [currentPromptId, variableValues]);
+
+  useEffect(() => {
+    onStateChange?.({
+      promptId: currentPromptId,
+      versionId,
+      systemPrompt,
+      humanPrompt,
+      variableValues,
+    });
+  }, [
+    currentPromptId,
+    versionId,
+    systemPrompt,
+    humanPrompt,
+    variableValues,
+    onStateChange,
+  ]);
 
   const handleVariableValueChange = (variable: string, value: string) => {
     setVariableValues((prev) => ({ ...prev, [variable]: value }));
@@ -145,6 +164,7 @@ function PromptBuilder({ promptId }: PromptBuilderProps) {
           system_prompt: systemPrompt,
           human_prompt: humanPrompt,
         });
+        setVersionId(version.id);
         setSaveMessage(
           `Version ${version.versionNumber} saved at ${formatSavedAt(version.createdAt)}`,
         );
@@ -157,6 +177,7 @@ function PromptBuilder({ promptId }: PromptBuilderProps) {
           human_prompt: humanPrompt,
         });
         setCurrentPromptId(prompt.id);
+        setVersionId(version.id);
         writeStoredVariableValues(prompt.id, variableValues);
         setSaveMessage(
           `Version ${version.versionNumber} saved at ${formatSavedAt(version.createdAt)}`,
