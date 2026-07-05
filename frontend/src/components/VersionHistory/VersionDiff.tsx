@@ -54,7 +54,10 @@ function PromptDiffBlock({ title, textA, textB }: PromptDiffBlockProps) {
 
 function VersionDiff({ versionA, versionB }: VersionDiffProps) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
+    <div
+      data-testid="version-diff-panel"
+      className="rounded-lg border border-gray-200 bg-white p-4"
+    >
       <div className="mb-4 flex flex-wrap gap-4 text-xs text-gray-600">
         <span>
           A: v{versionA.versionNumber}

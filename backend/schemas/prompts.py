@@ -57,3 +57,7 @@ class PromptDetailResponse(BaseModel):
 class SaveVersionResponse(BaseModel):
     prompt: PromptResponse
     version: PromptVersionResponse
+
+
+class UpdateVersionTagRequest(BaseModel):
+    tag: str = Field(min_length=1, max_length=100)

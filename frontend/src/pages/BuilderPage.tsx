@@ -8,7 +8,7 @@ import RunButton from "@/components/ModelRunner/RunButton";
 import PromptBuilder from "@/components/PromptBuilder";
 import VersionDiff from "@/components/VersionHistory/VersionDiff";
 import VersionList from "@/components/VersionHistory/VersionList";
-import { getVersions } from "@/services/promptService";
+import { getVersions, updateVersionTag } from "@/services/promptService";
 import { useRunStore } from "@/stores/runStore";
 import type { PromptBuilderState, PromptVersion } from "@/types";
 
@@ -21,7 +21,7 @@ function BuilderPage() {
     humanPrompt: "",
     variableValues: {},
   });
-  const [selectedModels, setSelectedModels] = useState<string[]>(["groq"]);
+  const [selectedModels, setSelectedModels] = useState<string[]>([]);
   const [temperature, setTemperature] = useState(0.7);
   const [maxTokens, setMaxTokens] = useState(1024);
   const [versions, setVersions] = useState<PromptVersion[]>([]);
@@ -111,6 +111,17 @@ function BuilderPage() {
     });
   };
 
+  const handleTagStable = async (version: PromptVersion) => {
+    if (!promptState.promptId) return;
+    try {
+      await updateVersionTag(promptState.promptId, version.id, "stable");
+      const updated = await getVersions(promptState.promptId);
+      setVersions(updated);
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl p-6">
       <h1 className="mb-6 text-2xl font-bold text-gray-900">Builder</h1>
@@ -134,6 +145,7 @@ function BuilderPage() {
             activeVersionId={promptState.versionId}
             onSelect={setCompareVersion}
             onRestore={setRestoreTarget}
+            onTagStable={(version) => void handleTagStable(version)}
           />
           {compareVersion && activeVersion && compareVersion.id !== activeVersion.id && (
             <div className="mt-4">

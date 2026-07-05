@@ -53,7 +53,12 @@ htmlcov/
 .coverage
 .nyc_output/
 
+# Playwright
+playwright-report/
+test-results/
+
 # Misc
 *.swp
 *.swo
 *~
+.tmp-mermaid-test/

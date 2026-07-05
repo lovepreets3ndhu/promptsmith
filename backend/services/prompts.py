@@ -51,6 +51,13 @@ def validate_human_prompt(human_prompt: str) -> str:
     return human_prompt
 
 
+def validate_system_prompt(system_prompt: str) -> str:
+    trimmed = system_prompt.strip()
+    if not trimmed:
+        raise PromptValidationError("system_prompt", "System prompt is required")
+    return system_prompt
+
+
 def _prompt_to_dict(prompt: Prompt) -> dict[str, object]:
     return {
         "id": prompt.id,
@@ -98,6 +105,7 @@ async def create_prompt(
     validated_name = validate_prompt_name(name)
     validated_category = validate_category(category)
     validate_human_prompt(human_prompt)
+    validate_system_prompt(system_prompt)
 
     if await _name_exists(session, validated_name):
         raise PromptValidationError("name", "A prompt with this name already exists")
@@ -191,6 +199,7 @@ async def save_version(
     tag: str = "",
 ) -> dict[str, object]:
     validate_human_prompt(human_prompt)
+    validate_system_prompt(system_prompt)
 
     result = await session.execute(select(Prompt).where(Prompt.id == prompt_id))
     prompt = result.scalar_one_or_none()
@@ -244,3 +253,25 @@ async def delete_prompt(session: AsyncSession, prompt_id: str) -> None:
 
     await session.delete(prompt)
     await session.commit()
+
+
+async def update_version_tag(
+    session: AsyncSession,
+    prompt_id: str,
+    version_id: str,
+    tag: str,
+) -> dict[str, object]:
+    result = await session.execute(
+        select(PromptVersion).where(
+            PromptVersion.id == version_id,
+            PromptVersion.prompt_id == prompt_id,
+        )
+    )
+    version = result.scalar_one_or_none()
+    if version is None:
+        raise PromptValidationError("id", "Version not found")
+
+    version.tag = tag.strip()
+    await session.commit()
+    await session.refresh(version)
+    return _version_to_dict(version)

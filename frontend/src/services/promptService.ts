@@ -89,3 +89,15 @@ export async function getAllPrompts(): Promise<Prompt[]> {
 export async function deletePrompt(promptId: string): Promise<void> {
   await apiClient.delete(`/prompts/${promptId}`);
 }
+
+export async function updateVersionTag(
+  promptId: string,
+  versionId: string,
+  tag: string,
+): Promise<PromptVersion> {
+  const { data } = await apiClient.patch<PromptVersionApiResponse>(
+    `/prompts/${promptId}/versions/${versionId}/tag`,
+    { tag },
+  );
+  return toPromptVersion(data);
+}

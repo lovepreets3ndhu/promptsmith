@@ -2,6 +2,7 @@ export interface ScoreBreakdown {
   relevance: number;
   clarity: number;
   completeness: number;
+  judge_model?: string;
 }
 
 export interface Prompt {

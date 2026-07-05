@@ -85,6 +85,7 @@ function CodeSnippet({
           {TABS.map((tab) => (
             <button
               key={tab.id}
+              data-testid={`export-tab-${tab.id}`}
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
@@ -99,6 +100,7 @@ function CodeSnippet({
         </div>
         <div className="flex items-center gap-2">
           <button
+            data-testid="copy-export-button"
             type="button"
             onClick={() => void handleCopy()}
             disabled={!currentCode || isLoading}
@@ -108,6 +110,7 @@ function CodeSnippet({
             {copied ? "Copied!" : "Copy"}
           </button>
           <button
+            data-testid="download-export-button"
             type="button"
             onClick={handleDownload}
             disabled={!currentCode || isLoading}
@@ -129,7 +132,10 @@ function CodeSnippet({
           <p className="text-sm text-red-600">{error}</p>
         )}
         {!error && (
-          <pre className="overflow-auto whitespace-pre-wrap font-mono text-xs text-gray-800">
+          <pre
+            data-testid="export-code-block"
+            className="overflow-auto whitespace-pre-wrap font-mono text-xs text-gray-800"
+          >
             <code>{currentCode || "Enter prompts to generate snippets."}</code>
           </pre>
         )}

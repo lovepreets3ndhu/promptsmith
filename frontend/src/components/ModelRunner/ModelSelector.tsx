@@ -43,6 +43,7 @@ function ModelSelector({
           return (
             <button
               key={model.key}
+              data-testid={`model-toggle-${model.key}`}
               type="button"
               onClick={() => onToggle(model.key)}
               className={`flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-colors ${
@@ -90,6 +91,7 @@ function ModelSelector({
             <span className="text-gray-500">{temperature.toFixed(1)}</span>
           </label>
           <input
+            data-testid="temperature-slider"
             type="range"
             min={0}
             max={1}
@@ -104,6 +106,7 @@ function ModelSelector({
             Max Tokens
           </label>
           <input
+            data-testid="max-tokens-input"
             type="number"
             min={100}
             max={4000}

@@ -78,6 +78,7 @@ function PromptBuilder({
     promptId,
   );
   const [versionId, setVersionId] = useState<string | undefined>(undefined);
+  const [versionNumber, setVersionNumber] = useState<number | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -96,6 +97,7 @@ function PromptBuilder({
       setVariables(latestVersion.variables);
       setCurrentPromptId(prompt.id);
       setVersionId(latestVersion.id);
+      setVersionNumber(latestVersion.versionNumber);
       const stored = readStoredVariableValues(prompt.id);
       const restored: Record<string, string> = {};
       for (const variable of latestVersion.variables) {
@@ -148,6 +150,7 @@ function PromptBuilder({
     setHumanPrompt(restoreTarget.humanPrompt);
     setVariables(restoreTarget.variables);
     setVersionId(restoreTarget.id);
+    setVersionNumber(restoreTarget.versionNumber);
     onRestoreApplied?.();
   }, [restoreTarget, onRestoreApplied]);
 
@@ -171,6 +174,10 @@ function PromptBuilder({
       setErrorMessage("Human prompt is required before saving.");
       return;
     }
+    if (!systemPrompt.trim()) {
+      setErrorMessage("System prompt is required before saving.");
+      return;
+    }
 
     isSavingRef.current = true;
     setIsSaving(true);
@@ -181,6 +188,7 @@ function PromptBuilder({
           human_prompt: humanPrompt,
         });
         setVersionId(version.id);
+        setVersionNumber(version.versionNumber);
         setSaveMessage(
           `Version ${version.versionNumber} saved at ${formatSavedAt(version.createdAt)}`,
         );
@@ -194,6 +202,7 @@ function PromptBuilder({
         });
         setCurrentPromptId(prompt.id);
         setVersionId(version.id);
+        setVersionNumber(version.versionNumber);
         writeStoredVariableValues(prompt.id, variableValues);
         setSaveMessage(
           `Version ${version.versionNumber} saved at ${formatSavedAt(version.createdAt)}`,
@@ -229,6 +238,7 @@ function PromptBuilder({
             Prompt Name
           </label>
           <input
+            data-testid="prompt-name-input"
             type="text"
             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             value={name}
@@ -236,6 +246,14 @@ function PromptBuilder({
             placeholder="My prompt"
             disabled={isLoading}
           />
+          {!name.trim() && (
+            <p
+              data-testid="name-validation-hint"
+              className="mt-1 text-xs text-red-600"
+            >
+              Prompt name is required.
+            </p>
+          )}
         </div>
         <div className="min-w-[10rem] flex-1">
           <label className="mb-1 block text-xs font-medium text-gray-600">
@@ -251,18 +269,30 @@ function PromptBuilder({
           />
         </div>
         <button
+          data-testid="save-prompt-button"
           type="button"
           onClick={() => void handleSave()}
-          disabled={isSaving || isLoading}
+          disabled={isSaving || isLoading || !name.trim()}
           className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           {isSaving ? "Saving..." : "Save"}
         </button>
+        {versionNumber !== null && (
+          <span
+            data-testid="version-badge"
+            className="inline-flex items-center rounded-full bg-purple-100 px-3 py-1 text-sm font-semibold text-purple-800"
+          >
+            v{versionNumber}
+          </span>
+        )}
       </div>
 
       {errorMessage && (
-        <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          data-testid="save-error-banner"
+          className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {errorMessage}
         </p>
       )}

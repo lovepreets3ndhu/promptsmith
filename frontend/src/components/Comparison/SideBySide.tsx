@@ -27,7 +27,12 @@ function SideBySide({
   onScoreChange,
   onRetry,
 }: SideBySideProps) {
-  if (selectedModels.length === 0 && !isRunning && outputs.length === 0) {
+  if (
+    selectedModels.length === 0 &&
+    !isRunning &&
+    outputs.length === 0 &&
+    Object.keys(outputErrors).length === 0
+  ) {
     return null;
   }
 
@@ -71,7 +76,10 @@ function SideBySide({
       </div>
 
       {winner && winner.autoScore !== null && (
-        <div className="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-2 text-sm font-medium text-yellow-900">
+        <div
+          data-testid="winner-badge"
+          className="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-2 text-sm font-medium text-yellow-900"
+        >
           Best Output: {MODEL_LABELS[winner.modelName] ?? winner.modelName} (
           {winner.autoScore.toFixed(1)}/10)
         </div>

@@ -11,6 +11,7 @@ from routers.export import router as export_router
 from routers.outputs import router as outputs_router
 from routers.prompts import router as prompts_router
 from routers.runs import router as runs_router
+from routers.test import router as test_router
 
 load_dotenv()
 
@@ -39,6 +40,7 @@ app.include_router(export_router, prefix="/api")
 app.include_router(outputs_router, prefix="/api")
 app.include_router(prompts_router, prefix="/api")
 app.include_router(runs_router, prefix="/api")
+app.include_router(test_router, prefix="/api")
 
 
 @app.get("/api/health")

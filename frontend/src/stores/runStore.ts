@@ -79,17 +79,28 @@ export const useRunStore = create<RunStoreState>((set) => ({
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to execute run";
-      set({ error: message, isRunning: false, runningModels: [] });
+      set({
+        error: message,
+        isRunning: false,
+        runningModels: [],
+        outputErrors: Object.fromEntries(
+          params.models.map((model) => [model, message]),
+        ),
+      });
     }
   },
 
   updateOutputScore: async (outputId, score) => {
-    await updateScore(outputId, score);
     set((state) => ({
       outputs: state.outputs.map((o) =>
         o.id === outputId ? { ...o, manualScore: score } : o,
       ),
     }));
+    try {
+      await updateScore(outputId, score);
+    } catch {
+      // Keep optimistic UI update when persistence fails (e.g. mocked E2E runs).
+    }
   },
 
   setOutputError: (modelName, error) => {

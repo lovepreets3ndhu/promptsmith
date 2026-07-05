@@ -5,4 +5,5 @@ export interface VersionListProps {
   activeVersionId?: string;
   onSelect: (version: PromptVersion) => void;
   onRestore: (version: PromptVersion) => void;
+  onTagStable?: (version: PromptVersion) => void;
 }

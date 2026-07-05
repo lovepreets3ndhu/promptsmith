@@ -42,6 +42,7 @@ function PromptEditor({
           System Prompt
         </label>
         <textarea
+          data-testid="system-prompt-editor"
           rows={6}
           className={textareaClass}
           value={systemPrompt}
@@ -69,6 +70,7 @@ function PromptEditor({
           Human Prompt / User Message
         </label>
         <textarea
+          data-testid="human-prompt-editor"
           rows={6}
           className={textareaClass}
           value={humanPrompt}

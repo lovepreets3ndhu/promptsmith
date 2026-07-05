@@ -5,6 +5,7 @@ import type { RunButtonProps } from "./RunButtonProps";
 function RunButton({ isRunning, disabled, onClick }: RunButtonProps) {
   return (
     <button
+      data-testid="run-button"
       type="button"
       onClick={onClick}
       disabled={disabled || isRunning}

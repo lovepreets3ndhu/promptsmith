@@ -12,6 +12,7 @@ from schemas.prompts import (
     PromptVersionResponse,
     SaveVersionRequest,
     SaveVersionResponse,
+    UpdateVersionTagRequest,
     ValidationErrorItem,
     ValidationErrorResponse,
 )
@@ -23,6 +24,7 @@ from services.prompts import (
     get_prompt_with_latest,
     get_versions,
     save_version,
+    update_version_tag,
 )
 
 logger = logging.getLogger(__name__)
@@ -127,6 +129,32 @@ async def put_version(
         raise _validation_http_exception(exc) from exc
 
     return SaveVersionResponse.model_validate(result)
+
+
+@router.patch(
+    "/{prompt_id}/versions/{version_id}/tag",
+    response_model=PromptVersionResponse,
+)
+async def patch_version_tag(
+    prompt_id: str,
+    version_id: str,
+    body: UpdateVersionTagRequest,
+    session: AsyncSession = Depends(get_session),
+) -> PromptVersionResponse:
+    try:
+        result = await update_version_tag(
+            session=session,
+            prompt_id=prompt_id,
+            version_id=version_id,
+            tag=body.tag,
+        )
+    except PromptValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=exc.message,
+        ) from exc
+
+    return PromptVersionResponse.model_validate(result)
 
 
 @router.delete("/{prompt_id}", status_code=status.HTTP_204_NO_CONTENT)
